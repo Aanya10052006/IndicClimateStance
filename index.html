@@ -6,6 +6,7 @@
 <meta name="description" content="Research results for climate stance detection in Hindi and Bengali.">
 <title>IndicClimateStance</title>
 <link rel="stylesheet" href="styles.css">
+<script src="prediction-config.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -87,10 +88,10 @@
 </section>
 <section class="try" id="try">
 <h2>Try a statement</h2>
-<p id="prediction-status">Live prediction is unavailable in this build.</p>
+<p id="prediction-status" role="status">Live prediction is unavailable in this build.</p>
 <form>
 <label for="statement">Statement</label>
-<textarea id="statement" rows="3" placeholder="Enter a Hindi or Bengali statement" aria-describedby="prediction-status"></textarea>
+<textarea id="statement" rows="3" maxlength="2000" required placeholder="Enter a Hindi or Bengali statement" aria-describedby="prediction-status"></textarea>
 <button type="submit" disabled>Analyze stance</button>
 </form>
 </section>

@@ -40,5 +40,57 @@ async function showValidationResults() {
   }
 }
 
-document.querySelector('#try form').addEventListener('submit', event => event.preventDefault());
+wirePrediction();
 showValidationResults();
+
+function wirePrediction() {
+  const form = document.querySelector('#try form');
+  const statement = document.querySelector('#statement');
+  const button = form.querySelector('button');
+  const message = document.querySelector('#prediction-status');
+  const labels = new Map([['AGAINST', 'Against'], ['FAVOR', 'Favour'], ['NONE', 'None']]);
+  let endpoint;
+  const configured = window.INDIC_STANCE_API_BASE?.trim();
+  if (configured) {
+    try {
+      const base = new URL(configured);
+      if (base.protocol === 'https:' || (
+        base.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(base.hostname)
+      )) endpoint = new URL('predict', base.href.replace(/\/?$/, '/'));
+    } catch {
+      message.textContent = 'Prediction configuration is invalid.';
+    }
+  }
+  button.disabled = !endpoint;
+  if (endpoint) message.textContent = 'Enter a statement for the configured prediction model.';
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    if (!endpoint || button.disabled) return;
+    const text = statement.value.trim();
+    if (!text) {
+      message.textContent = 'Enter a nonblank statement.';
+      return;
+    }
+    button.disabled = true;
+    message.textContent = 'Analyzing statement…';
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST', headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({text}), signal: AbortSignal.timeout(15000),
+      });
+      if (!response.ok) throw new Error('Prediction request failed');
+      const result = await response.json();
+      if (!labels.has(result.label) || !Number.isFinite(result.score) || result.score < 0
+          || result.score > 1 || typeof result.model !== 'string' || !result.model.trim()) {
+        throw new Error('Invalid prediction response');
+      }
+      const model = result.model === 'indicclimatestance-v2-distilbert-onnx-fallback'
+        ? 'DistilBERT fallback · tends to overpredict Favour' : result.model;
+      message.textContent = `${labels.get(result.label)} · Model score ${accuracy.format(result.score)} · ${model}`;
+    } catch {
+      message.textContent = 'Prediction unavailable. Check the connection and try again.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
