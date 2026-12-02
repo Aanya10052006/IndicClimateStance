@@ -1,4 +1,4 @@
-const tableBody = document.querySelector('#model-rows');
+﻿const tableBody = document.querySelector('#model-rows');
 const status = document.querySelector('#comparison-status');
 const accuracy = new Intl.NumberFormat('en', {
   style: 'percent', minimumFractionDigits: 2, maximumFractionDigits: 2,
@@ -40,5 +40,45 @@ async function showValidationResults() {
   }
 }
 
-document.querySelector('#try form').addEventListener('submit', event => event.preventDefault());
+const API_BASE = window.INDIC_STANCE_API_BASE || 'http://127.0.0.1:8001';
+
+document.querySelector('#try form').addEventListener('submit', async event => {
+  event.preventDefault();
+
+  const input = document.querySelector('#statement');
+  const status = document.querySelector('#prediction-status');
+  const button = event.currentTarget.querySelector('button');
+  const text = input.value.trim();
+
+  if (!text) {
+    status.textContent = 'Please enter a statement.';
+    return;
+  }
+
+  button.disabled = true;
+  status.textContent = 'Analyzing...';
+
+  try {
+    const response = await fetch(`${API_BASE}/predict`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text })
+    });
+
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.detail || 'Prediction failed');
+
+    const probabilities = Object.entries(result.probabilities)
+      .map(([label, score]) => `${label}: ${(score * 100).toFixed(2)}%`)
+      .join(' | ');
+
+    status.textContent =
+      `Predicted stance: ${result.label} | Confidence: ${(result.score * 100).toFixed(2)}% | ${probabilities}`;
+  } catch (error) {
+    status.textContent = `Could not analyze: ${error.message}`;
+  } finally {
+    button.disabled = false;
+  }
+});
 showValidationResults();
+
