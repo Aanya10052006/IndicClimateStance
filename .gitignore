@@ -22,3 +22,6 @@ results/*_errors.csv
 
 
 notebooks/*_backup.ipynb
+
+/backend/model/
+/backend/.env
