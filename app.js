@@ -40,7 +40,7 @@ async function showValidationResults() {
   }
 }
 
-const API_BASE = window.INDIC_STANCE_API_BASE || 'http://127.0.0.1:8001';
+const API_BASE = window.INDIC_STANCE_API_BASE || 'https://indicclimatestance.onrender.com';
 
 document.querySelector('#try form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -81,4 +81,5 @@ document.querySelector('#try form').addEventListener('submit', async event => {
   }
 });
 showValidationResults();
+
 
