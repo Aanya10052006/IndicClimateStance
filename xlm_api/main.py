@@ -49,11 +49,22 @@ tokenizer = AutoTokenizer.from_pretrained(
     local_files_only=True
 )
 
-session = ort.InferenceSession(
-    str(MODEL_PATH),
-    providers=["CPUExecutionProvider"]
+session_options = ort.SessionOptions()
+
+session_options.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
+session_options.intra_op_num_threads = 1
+session_options.inter_op_num_threads = 1
+session_options.enable_mem_pattern = False
+session_options.enable_cpu_mem_arena = False
+session_options.graph_optimization_level = (
+    ort.GraphOptimizationLevel.ORT_DISABLE_ALL
 )
 
+session = ort.InferenceSession(
+    str(MODEL_PATH),
+    sess_options=session_options,
+    providers=["CPUExecutionProvider"]
+)
 input_names = {item.name for item in session.get_inputs()}
 
 
